@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fouquet’s Suite — v9.3.3</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#5A0D0D">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<nav>
+  <div class="container">
+    <div class="nav-left">
+      <a href="#home" class="nav-link active" data-i18n="accueil">Accueil</a>
+      <a href="#pertes" class="nav-link" data-i18n="pertes">Pertes</a>
+      <a href="#journalier" class="nav-link" data-i18n="journalier">Journalier</a>
+      <a href="#inventaire" class="nav-link" data-i18n="inventaireMensuel">Inventaire Mensuel</a>
+      <a href="#recettes" class="nav-link" data-i18n="recettes">Recettes</a>
+      <a href="#rapports" class="nav-link" data-i18n="rapports">Rapports</a>
+    </div>
+    <button id="btnConfig" class="btn">⚙️ <span data-i18n="config">Config</span></button>
+  </div>
+</nav>
+
+<section id="home" class="route">
+  <div class="card">
+    <h1>Fouquet’s Suite <span class="badge">v9.3.3</span></h1>
+    <p class="small">API: <span id="apiLabel">—</span> · <span id="whoami">—</span></p>
+    <div class="kpi" id="kpiWrap">
+      <div class="item"><b data-i18n="pertes7j">Pertes 7j</b><div id="kpiPertes7j">—</div></div>
+      <div class="item"><b data-i18n="valeurStock">Valeur stock</b><div id="kpiStock">—</div></div>
+      <div class="item"><b data-i18n="progressMensuel">Progression mensuelle</b><div id="kpiProg">—</div></div>
+      <div class="item"><b data-i18n="topPerdu">Top produit perdu</b><div id="kpiTop">—</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <canvas id="chartPertes"></canvas>
+  </div>
+</section>
+
+<section id="pertes" class="route hidden">
+  <div class="card">
+    <h2 data-i18n="declarerPerte">Déclarer une perte</h2>
+    <div class="grid">
+      <div class="col-6">
+        <label data-i18n="produit">Produit</label>
+        <input id="perteProduit" placeholder="Ex: Saumon frais">
+      </div>
+      <div class="col-3">
+        <label data-i18n="quantite">Quantité</label>
+        <input id="perteQte" type="number" min="0" step="0.01">
+      </div>
+      <div class="col-3">
+        <label data-i18n="unite">Unité</label>
+        <select id="perteUnite"><option>kg</option><option>pcs</option><option>l</option><option>g</option></select>
+      </div>
+      <div class="col-6">
+        <label data-i18n="motif">Motif</label>
+        <select id="perteMotif">
+          <option>DLC dépassée</option><option>Surcuisson</option><option>Casse</option><option>Surproduction</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="col-6">
+        <label data-i18n="zone">Zone</label>
+        <select id="perteZone"></select>
+      </div>
+      <div class="col-12"><button class="btn" id="btnPerte" data-i18n="enregistrer">Enregistrer</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="journalier" class="route hidden">
+  <div class="card">
+    <h2 data-i18n="mouvementJournalier">Mouvement journalier</h2>
+    <div class="grid">
+      <div class="col-8">
+        <label data-i18n="modeleMouvement">Modèle de mouvement</label>
+        <select id="tmplSelect"></select>
+      </div>
+      <div class="col-4">
+        <label data-i18n="quantite">Quantité</label>
+        <input id="tmplQte" type="number" min="0" step="0.01">
+      </div>
+      <div class="col-12"><button class="btn" id="btnJournalier" data-i18n="enregistrer">Enregistrer</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="inventaire" class="route hidden">
+  <div class="card">
+    <h2 data-i18n="inventaireMensuel">Inventaire mensuel</h2>
+    <div class="grid">
+      <div class="col-3">
+        <label data-i18n="mois">Mois</label>
+        <input id="invMois" placeholder="2025-09">
+      </div>
+      <div class="col-3">
+        <label data-i18n="zone">Zone</label>
+        <select id="invZone"></select>
+      </div>
+      <div class="col-3">
+        <label data-i18n="produit">Produit</label>
+        <input id="invProduit">
+      </div>
+      <div class="col-1">
+        <label data-i18n="qte">Qté</label>
+        <input id="invQte" type="number" min="0" step="0.01">
+      </div>
+      <div class="col-1">
+        <label data-i18n="unite">U</label>
+        <input id="invUnite" placeholder="kg">
+      </div>
+      <div class="col-1">
+        <label data-i18n="prix">€</label>
+        <input id="invPrix" type="number" min="0" step="0.01">
+      </div>
+      <div class="col-12"><button class="btn" id="btnInvAdd" data-i18n="ajouterLigne">Ajouter la ligne</button></div>
+    </div>
+    <div class="card" id="invLinesWrap"></div>
+    <button class="btn secondary" id="btnInvValider" data-i18n="validerZone">Valider zone</button>
+  </div>
+</section>
+
+<section id="recettes" class="route hidden">
+  <div class="card">
+    <h2 data-i18n="recettes">Recettes</h2>
+    <div class="grid">
+      <div class="col-3">
+        <label data-i18n="categorie">Catégorie</label>
+        <select id="recetteCat"></select>
+      </div>
+      <div class="col-5">
+        <label data-i18n="rechercher">Rechercher</label>
+        <input id="recetteSearch" placeholder="Ex: Saumon">
+      </div>
+      <div class="col-4">
+        <label data-i18n="recette">Recette</label>
+        <select id="recetteSelect"></select>
+      </div>
+      <div class="col-3">
+        <label data-i18n="portions">Portions</label>
+        <input id="recettePortions" type="number" value="1" min="1">
+      </div>
+      <div class="col-3">
+        <label data-i18n="coutPortion">Coût/portion</label>
+        <input id="rcCout" disabled>
+      </div>
+      <div class="col-3">
+        <label data-i18n="prixVente">Prix vente</label>
+        <input id="rcPrix" type="number" step="0.01">
+      </div>
+      <div class="col-3">
+        <label data-i18n="tva">TVA %</label>
+        <input id="rcTVA" type="number" step="0.1">
+      </div>
+      <div class="col-12"><button class="btn" id="btnProduire" data-i18n="produire">Produire</button>
+      <button class="btn secondary" id="btnSavePricing" data-i18n="enregistrerPrix">Enregistrer prix</button></div>
+    </div>
+    <div class="card">
+      <h3 data-i18n="ingredients">Ingrédients</h3>
+      <div id="rcIngredients">—</div>
+    </div>
+  </div>
+</section>
+
+<section id="rapports" class="route hidden">
+  <div class="card">
+    <h2 data-i18n="rapports">Rapports</h2>
+    <div class="grid">
+      <div class="col-4">
+        <label data-i18n="mois">Mois</label>
+        <input id="rptMois" placeholder="2025-09">
+      </div>
+      <div class="col-4">
+        <label data-i18n="type">Type</label>
+        <select id="rptType">
+          <option value="pdf_mensuel">PDF mensuel</option>
+          <option value="excel_complet">Excel complet</option>
+        </select>
+      </div>
+      <div class="col-4"><button class="btn" id="btnRapport" data-i18n="generer">Générer</button></div>
+    </div>
+    <div id="rptResult"></div>
+  </div>
+</section>
+
+<footer class="small">
+  © Fouquet’s Suite — v9.3.3 · <a href="#" id="openStandalone">index-standalone.html</a>
+</footer>
+
+<div id="toast"></div>
+
+<div class="modal" id="configModal">
+  <div class="box">
+    <h3>⚙️ <span data-i18n="config">Configuration</span></h3>
+    <label>API Base URL</label><input id="cfgApi">
+    <label>API Key (optionnel)</label><input id="cfgKey">
+    <label data-i18n="langue">Langue</label>
+    <select id="cfgLang"><option value="fr">Français</option><option value="en">English</option><option value="it">Italiano</option></select>
+    <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn secondary" id="cfgTest">Tester</button>
+      <button class="btn" id="cfgSave">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js'); }
+</script>
+</body>
+</html>
